@@ -1,0 +1,9 @@
+# Raw data and the model file stay off GitHub
+*.pbix
+*.xlsx
+*.xls
+*.csv
+!data/*.csv
+
+# macOS
+.DS_Store

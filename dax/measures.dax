@@ -1,0 +1,101 @@
+// All 16 measures, exported from the KPI_Measures table of the Power BI model.
+// Prior-year measures read the year picked in the Dim_Year slicer and step back one year.
+
+// ---- Tables built in DAX ----
+
+Dim_Year = DISTINCT(dim_date[year])
+
+KPI_Measures = ROW("Placeholder", 0)   // holds the measures only
+
+// ---- Core KPIs ----
+
+Blended ROAS =
+DIVIDE(
+    SUM(blended_roas_by_month[revenue]),
+    SUM(blended_roas_by_month[ad_spend])
+)
+
+Total Ad Spend =
+SUM(blended_roas_by_month[ad_spend])
+
+Cost per Order =
+DIVIDE(
+    [Total Ad Spend],
+    SUM(orders_by_month[orders])
+)
+
+CTR =
+DIVIDE(
+    SUM(ctr_by_platform_2022_2023[total_clicks]),
+    SUM(ctr_by_platform_2022_2023[total_impressions])
+)
+
+// ---- Previous year ----
+
+ROAS PY =
+CALCULATE(
+    [Blended ROAS],
+    Dim_Year[year] = SELECTEDVALUE(Dim_Year[year]) - 1
+)
+
+Cost per Order PY =
+CALCULATE(
+    [Cost per Order],
+    Dim_Year[year] = SELECTEDVALUE(Dim_Year[year]) - 1
+)
+
+Ad Spend PY =
+CALCULATE(
+    [Total Ad Spend],
+    Dim_Year[year] = SELECTEDVALUE(Dim_Year[year]) - 1
+)
+
+CTR PY =
+CALCULATE(
+    [CTR],
+    Dim_Year[year] = SELECTEDVALUE(Dim_Year[year]) - 1
+)
+
+// ---- Change vs previous year ----
+
+ROAS Change =
+DIVIDE(
+    [Blended ROAS] - [ROAS PY],
+    [ROAS PY]
+)
+
+Cost per Order Change =
+DIVIDE(
+    [Cost per Order] - [Cost per Order PY],
+    [Cost per Order PY]
+)
+
+Ad Spend Change =
+DIVIDE(
+    [Total Ad Spend] - [Ad Spend PY],
+    [Ad Spend PY]
+)
+
+CTR Change =
+DIVIDE(
+    [CTR] - [CTR PY],
+    [CTR PY]
+)
+
+// ---- Card labels (arrow plus size of change) ----
+
+ROAS Change Label =
+IF([ROAS Change] >= 0, "▲ ", "▼ ")
+& FORMAT(ABS([ROAS Change]), "0.0%")
+
+Cost per Order Change Label =
+IF([Cost per Order Change] >= 0, "▲ ", "▼ ")
+& FORMAT(ABS([Cost per Order Change]), "0.0%")
+
+Ad Spend Change Label =
+IF([Ad Spend Change] >= 0, "▲ ", "▼ ")
+& FORMAT(ABS([Ad Spend Change]), "0.0%")
+
+CTR Change Label =
+IF([CTR Change] >= 0, "▲ ", "▼ ")
+& FORMAT(ABS([CTR Change]), "0.0%")

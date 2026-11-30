@@ -1,0 +1,2 @@
+*.sql linguist-detectable=true
+*.dax linguist-language=DAX
